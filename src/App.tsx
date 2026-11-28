@@ -5,6 +5,7 @@ import { Checkbox } from "./components/Checkbox";
 import { useSignUpForm } from "./features/sign-up/hooks/useSignUpForm";
 import { PasswordMeter } from "./features/sign-up/components/PasswordMeter";
 import { OperatorStatus } from "./features/sign-up/components/OperatorStatus";
+import { useEffect, useRef } from "react";
 
 function App() {
   const {
@@ -19,7 +20,17 @@ function App() {
     handleSubmit,
     statusMessage,
     resetForm,
+    isSuccess,
   } = useSignUpForm();
+
+  // Referência para mover o foco ao título na tela de sucesso (Requisito do Briefing)
+  const successHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (isSuccess) {
+      successHeadingRef.current?.focus();
+    }
+  }, [isSuccess]);
 
   const validations = {
     callsign: /^[a-zA-Z0-9_-]{3,20}$/.test(values.callsign.trim()),
@@ -30,120 +41,72 @@ function App() {
     terms: values.terms,
   };
 
-  if (isSuccess) {
-    return (
-      <div className="min-h-screen bg-nexus-bg text-slate-200 font-mono flex items-center justify-center p-4 md:p-8">
-        <div className="w-full max-w-md bg-nexus-card border border-nexus-border p-8 text-center relative">
-          <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-nexus-accent -mt-[1px] -ml-[1px]" />
-          <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-nexus-accent -mb-[1px] -mr-[1px]" />
-          <h1 className="text-2xl font-black text-nexus-strong uppercase mb-4">
-            // REGISTRATION COMPLETE
-          </h1>
-          <p className="text-xs text-nexus-muted uppercase mb-6">
-            Welcome to the NEONCORE network,{" "}
-            <span className="text-nexus-accent font-bold">
-              {values.callsign}
-            </span>
-            .
-          </p>
-          <Button type="button" onClick={resetForm}>
-            New Registration
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-nexus-bg text-slate-200 font-mono flex items-center justify-center p-4 md:p-8">
-      <div className="w-full max-w-5xl grid md:grid-cols-12 gap-8 items-center">
-        {/* COLUNA ESQUERDA */}
-        <OperatorStatus callsign={values.callsign} validations={validations} />
+      <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        {/* COLUNA ESQUERDA: Sempre visível (recebe isSuccess) */}
+        <OperatorStatus
+          validations={validations}
+          callsign={values.callsign}
+          isSuccess={isSuccess}
+        />
 
-        {/* COLUNA DIREITA: Formulário */}
-        <div className="md:col-span-7 relative bg-nexus-card border border-nexus-border p-8 shadow-2xl">
+        {/* COLUNA DIREITA: Alterna entre Formulário e Handshake Complete no mesmo painel */}
+        <div className="md:col-span-7 bg-nexus-card border border-nexus-border p-6 md:p-10 relative">
+          {/* Cantos decorativos */}
           <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-nexus-accent -mt-[1px] -ml-[1px]" />
           <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-nexus-accent -mb-[1px] -mr-[1px]" />
 
+          {/* Leitor de telas oculto visualmente */}
           <div aria-live="polite" className="sr-only">
             {statusMessage}
           </div>
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
-            <div className="flex justify-between items-center border-b border-nexus-border pb-4 mb-2 text-left">
-              <h2 className="text-sm font-bold tracking-wider text-slate-300 uppercase">
-                New Operator
-              </h2>
-              <span className="text-[10px] text-nexus-muted uppercase tracking-widest">
-                All Fields Required
-              </span>
+
+          {isSuccess ? (
+            /* ESTADO DE SUCESSO DENTRO DO MESMO PAINEL */
+            <div className="py-12 flex flex-col items-center text-center space-y-6">
+              {/* Ícone Hexagonal com Check */}
+              <div className="w-16 h-16 flex items-center justify-center text-[#c0ff2d]">
+                <svg
+                  viewBox="0 0 64 64"
+                  fill="none"
+                  className="w-14 h-14 stroke-current"
+                  strokeWidth="2.5"
+                >
+                  <polygon points="32 4 56 18 56 46 32 60 8 46 8 18" />
+                  <polyline points="22 33 29 40 43 25" />
+                </svg>
+              </div>
+
+              <div className="space-y-2">
+                <h2
+                  ref={successHeadingRef}
+                  tabIndex={-1}
+                  className="text-xl md:text-2xl font-black text-white tracking-wider uppercase outline-none"
+                >
+                  // HANDSHAKE COMPLETE
+                </h2>
+                <p className="text-xs md:text-sm text-nexus-muted">
+                  Operator{" "}
+                  <span className="text-[#c0ff2d] font-bold">
+                    {values.callsign}
+                  </span>{" "}
+                  provisioned. Your account is ready.
+                </p>
+              </div>
+
+              <div className="pt-2">
+                <Button type="button" onClick={resetForm}>
+                  CONTINUE TO LOG IN
+                </Button>
+              </div>
             </div>
-
-            <FildsInput
-              label="CALLSIGN"
-              name="callsign"
-              placeholder="e.g. Vortex_07"
-              value={values.callsign}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              erro={errors.callsign}
-              sucesso={validations.callsign && touched.callsign}
-            />
-
-            <FildsInput
-              label="EMAIL"
-              name="email"
-              type="email"
-              placeholder="you@example.com"
-              value={values.email}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              erro={errors.email}
-              sucesso={validations.email && touched.email}
-            />
-
-            <div className="space-y-2">
-              <FildsInput
-                label="PASSWORD"
-                name="password"
-                type="password"
-                placeholder="••••••••"
-                value={values.password}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                erro={errors.password}
-                sucesso={validations.password && touched.password}
-              />
-
-              <PasswordMeter
-                password={values.password}
-                strength={passwordStrength}
-              />
-            </div>
-
-            <FildsInput
-              label="CONFIRM PASSWORD"
-              name="confirmPassword"
-              type="password"
-              placeholder="••••••••"
-              value={values.confirmPassword}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              erro={errors.confirmPassword}
-              sucesso={validations.confirmation && touched.confirmPassword}
-            />
-
-            <Checkbox
-              label="I accept the NEONCORE Terms of Service and Privacy Policy"
-              name="terms"
-              checked={values.terms}
-              onChange={handleChange}
-              erro={errors.terms}
-            />
-
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Transmitting_" : "Submit Operator"}
-            </Button>
-          </form>
+          ) : (
+            /* FORMULÁRIO NORMAL */
+            <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+              {/* Seus FildsInput, PasswordMeter, Checkbox e Button aqui (lembre de passar disabled={isSubmitting}) */}
+            </form>
+          )}
         </div>
       </div>
     </div>

@@ -7,6 +7,7 @@ interface OperatorStatusProps {
     password: boolean;
     confirmation: boolean;
     terms: boolean;
+    isSuccess?: boolean;
   };
 }
 
@@ -64,7 +65,7 @@ export function OperatorStatus({ callsign, validations }: OperatorStatusProps) {
             </span>
           </div>
           <span className="text-xs text-nexus-accent font-bold">
-            {totalValidos}/5 READY
+            {isSuccess ? "PROVISIONED" : `${totalValidos}/5 READY`}
           </span>
         </div>
 
