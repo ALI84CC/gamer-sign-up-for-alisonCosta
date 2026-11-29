@@ -1,17 +1,20 @@
 // src/features/sign-up/components/OperatorStatus.tsx
 interface OperatorStatusProps {
   callsign: string;
+  isSuccess?: boolean; // Movido para fora de validations
   validations: {
     callsign: boolean;
     email: boolean;
     password: boolean;
     confirmation: boolean;
     terms: boolean;
-    isSuccess?: boolean;
   };
 }
-
-export function OperatorStatus({ callsign, validations }: OperatorStatusProps) {
+export function OperatorStatus({
+  callsign,
+  validations,
+  isSuccess = false,
+}: OperatorStatusProps) {
   const totalValidos = Object.values(validations).filter(Boolean).length;
 
   const statusItems = [

@@ -1,73 +1,71 @@
 // src/components/FildsInput.tsx
-import React, { type ChangeEvent } from "react";
+import type { ComponentPropsWithoutRef } from "react";
 
-export interface FildsInputProps {
+interface FildsInputProps extends ComponentPropsWithoutRef<"input"> {
   name: string;
   label: string;
-  value: string;
-  onBlur?: (event: ChangeEvent<HTMLInputElement>) => void;
-  onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
-  disabled?: boolean;
-  placeholder?: string;
-  type?: string;
-  erro?: string;
-  sucesso?: boolean; // Novo indicador visual de campo válido (Check verde)
+  error?: string;
+  helperText?: string;
+  sucesso?: boolean;
 }
 
 export function FildsInput({
   name,
   label,
-  value,
-  onChange,
-  disabled = false,
-  placeholder,
-  type = "text",
-  erro,
+  error,
+  helperText,
   sucesso,
+  disabled = false,
+  type = "text",
+  ...props
 }: FildsInputProps) {
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    onChange?.(event);
-  };
-
   return (
     <div className="flex flex-col space-y-1.5 w-full font-mono text-left">
-      <label className="text-[10px] font-bold uppercase tracking-widest text-nexus-muted flex items-center gap-1">
+      <label
+        htmlFor={name}
+        className="text-[10px] font-bold uppercase tracking-widest text-nexus-muted flex items-center gap-1"
+      >
         <span>&gt;</span> {label}
       </label>
 
       <div className="relative">
         <input
+          id={name}
           name={name}
           type={type}
-          value={value}
-          onChange={handleChange}
           disabled={disabled}
-          placeholder={placeholder}
-          className={`w-full bg-black px-4 py-2.5 rounded-none text-sm text-slate-100 placeholder-nexus-muted/40 focus:outline-none transition-all duration-200 border
+          aria-invalid={!!error}
+          className={`w-full bg-black px-4 py-2.5 rounded-none text-sm text-slate-100 placeholder:text-nexus-muted border outline-none transition-colors
             ${
-              erro
+              error
                 ? "border-nexus-weak bg-nexus-weak/5"
                 : sucesso
                   ? "border-nexus-strong focus:border-nexus-strong"
                   : "border-nexus-border hover:border-slate-300 focus:border-nexus-accent"
             }`}
+          {...props}
         />
 
         {/* Ícone Indicador Lateral de Sucesso */}
-        {sucesso && !erro && (
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-nexus-strong text-xs">
-            ✓
-          </span>
-        )}
-        {sucesso && !erro && (
+        {sucesso && !error && (
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-nexus-strong text-xs">
             ✓
           </span>
         )}
       </div>
-      {erro && (
-        <span className="text-[11px] text-nexus-weak flex items-center gap-1 tracking-wide mt-1">
-          ⚠ {erro}
+
+      {/* Dica auxiliar (ex: Callsign) */}
+      {helperText && !error && (
+        <span className="text-[11px] text-nexus-muted">{helperText}</span>
+      )}
+
+      {/* Mensagem de Erro */}
+      {error && (
+        <span
+          role="alert"
+          className="text-[11px] text-nexus-weak flex items-center gap-1 tracking-wide mt-1"
+        >
+          ⚠ {error}
         </span>
       )}
     </div>

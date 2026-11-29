@@ -1,36 +1,33 @@
 // src/components/Button.tsx
-import type { MouseEvent, ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
-export interface ButtonProps {
+export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
   texto?: string;
-  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
-  MouseOver?: (event: MouseEvent<HTMLButtonElement>) => void;
-  disabled?: boolean;
   variant?: "primary" | "secondary";
-  type?: "button" | "submit" | "reset";
   children?: ReactNode;
 }
 
 export function Button({
   texto,
-  onClick,
-  disabled,
   variant = "primary",
   children,
+  className = "",
   type = "button",
+  ...props
 }: ButtonProps) {
+  const baseStyles =
+    "w-full font-bold uppercase tracking-wider text-sm py-3.5 px-6 rounded-none transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed";
+
+  const variantStyles =
+    variant === "primary"
+      ? "bg-[#c0ff2d] text-black hover:brightness-110 shadow-[0_0_15px_rgba(192,255,45,0.3)]"
+      : "bg-slate-800 text-slate-200 hover:bg-slate-700";
+
   return (
     <button
       type={type}
-      onClick={onClick}
-      onMouseOver={onClick}
-      disabled={disabled}
-      className={`w-full font-bold uppercase tracking-wider text-sm py-3 rounded transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
-        ${
-          variant === "primary"
-            ? "bg-cyan-500 text-slate-950 hover:bg-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.3)]"
-            : "bg-slate-800 text-slate-200 hover:bg-slate-700"
-        }`}
+      className={`${baseStyles} ${variantStyles} ${className}`}
+      {...props}
     >
       {children || texto}
     </button>

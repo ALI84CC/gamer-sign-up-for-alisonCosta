@@ -4,6 +4,8 @@ export interface FormValues {
   password: string;
   confirmPassword: string;
   acceptTerms: boolean;
+  touched: string;
+  terms?: boolean;
 }
 
 export interface FormErrors {
