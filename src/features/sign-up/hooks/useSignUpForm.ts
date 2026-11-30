@@ -1,8 +1,8 @@
+// src/features/sign-up/hooks/useSignUpForm.ts
 import type { ChangeEvent, FocusEvent, FormEvent } from "react";
 import { useState } from "react";
 import { calculateStrength } from "../utils/calculateStrength";
 
-// Interfaces base do formulário
 export interface FormValues {
   callsign: string;
   email: string;
@@ -39,10 +39,8 @@ export function useSignUpForm() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
-  // Deriva a força da senha em tempo real baseado no valor atual
   const passwordStrength = calculateStrength(values.password);
 
-  // 1. Função pura de validação de um campo específico
   const validateField = (
     name: keyof FormValues,
     currentValues: FormValues,
@@ -55,7 +53,6 @@ export function useSignUpForm() {
         if (trimmed.length > 20)
           return "Callsign must be 20 characters or less";
 
-        // Regex: Apenas letras, números, _ ou -
         const validPattern = /^[A-Za-z0-9_-]+$/;
         if (!validPattern.test(trimmed)) {
           return "Only letters, numbers, underscores, and hyphens allowed";
@@ -95,7 +92,6 @@ export function useSignUpForm() {
     }
   };
 
-  // 2. Evento disparado a cada tecla digitada (Keystroke)
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
     const fieldName = name as keyof FormValues;
@@ -108,9 +104,18 @@ export function useSignUpForm() {
 
     setValues(updatedValues);
 
-    // Regra do Briefing: "Once a field has been checked, it re-checks on every keystroke"
-    // Se o campo já foi tocado (ou se for a confirmação da senha e a senha mudou), atualiza o erro na hora
-    if (touched[fieldName as keyof FormTouched] || fieldName === "password") {
+    // Regra do Briefing: Erro de terms limpa assim que o checkbox muda
+    if (fieldName === "terms") {
+      setErrors((prev) => {
+        const next = { ...prev };
+        if (fieldValue) delete next.terms;
+        return next;
+      });
+      return;
+    }
+
+    // Revalida apenas se o campo já foi tocado (onBlur ou após um submit)
+    if (touched[fieldName as keyof FormTouched]) {
       const fieldError = validateField(fieldName, updatedValues);
 
       setErrors((prev) => {
@@ -121,23 +126,26 @@ export function useSignUpForm() {
           delete next[fieldName];
         }
 
-        // Regra do Briefing: "Typing in the password re-checks the confirm field, if that has already been checked"
-        if (fieldName === "password" && touched.confirmPassword) {
-          const confirmError = validateField("confirmPassword", updatedValues);
-          if (confirmError) next.confirmPassword = confirmError;
-          else delete next.confirmPassword;
-        }
+        return next;
+      });
+    }
 
+    // Regra do Briefing: Digitar no password revalida o confirmPassword se ele já foi tocado
+    if (fieldName === "password" && touched.confirmPassword) {
+      const confirmError = validateField("confirmPassword", updatedValues);
+      setErrors((prev) => {
+        const next = { ...prev };
+        if (confirmError) next.confirmPassword = confirmError;
+        else delete next.confirmPassword;
         return next;
       });
     }
   };
 
-  // 3. Evento disparado quando o usuário sai do campo (Blur)
   const handleBlur = (e: FocusEvent<HTMLInputElement>) => {
     const fieldName = e.target.name as keyof FormTouched;
 
-    // Regra do Briefing: "Leaving a field that was never filled shows nothing"
+    // Regra do Briefing: Sair de um campo nunca preenchido não mostra erro
     if (!values[fieldName]) return;
 
     setTouched((prev) => ({ ...prev, [fieldName]: true }));
@@ -151,11 +159,9 @@ export function useSignUpForm() {
     });
   };
 
-  // 4. Submissão do Formulário
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    // No submit, forçamos a validação de absolutamente todos os campos
     const allFields: (keyof FormValues)[] = [
       "callsign",
       "email",
@@ -172,9 +178,10 @@ export function useSignUpForm() {
       }
     });
 
-    if (Object.keys(validationErrors).length > 0) {
+    const errorKeys = Object.keys(validationErrors);
+
+    if (errorKeys.length > 0) {
       setErrors(validationErrors);
-      // Força marcar todos como tocados para que passem a revalidar no keystroke
       setTouched({
         callsign: true,
         email: true,
@@ -182,21 +189,26 @@ export function useSignUpForm() {
         confirmPassword: true,
       });
 
-      // Aqui, futuramente interceptaremos com o leitor de telas (Acessibilidade)
+      const count = errorKeys.length;
       setStatusMessage(
-        `${Object.keys(validationErrors).length} fields need attention.`,
+        `${count} ${count === 1 ? "field needs" : "fields need"} attention.`,
       );
+
+      // Regra do Briefing: Move o foco para o primeiro campo inválido
+      const firstInvalidField = document.getElementsByName(errorKeys[0])[0];
+      firstInvalidField?.focus();
+
       return;
     }
 
-    // Formulário válido: Inicia estado "Transmitting_"
     setIsSubmitting(true);
     setErrors({});
+    setStatusMessage("Transmitting registration data...");
 
-    // Simulando atraso de rede ("wait a moment before showing the success message")
     setTimeout(() => {
       setIsSubmitting(false);
       setIsSuccess(true);
+      setStatusMessage("Operator provisioned. Your account is ready.");
     }, 2000);
   };
 
@@ -216,6 +228,7 @@ export function useSignUpForm() {
     });
     setErrors({});
     setIsSuccess(false);
+    setStatusMessage("");
   };
 
   return {
