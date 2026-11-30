@@ -68,7 +68,7 @@ export function OperatorStatus({
             </span>
           </div>
           <span className="text-xs text-nexus-accent font-bold">
-            {isSuccess ? "PROVISIONED" : `${totalValidos}/5 READY`}
+            {isSuccess ? "LOCKED" : `${totalValidos}/5 READY`}
           </span>
         </div>
 

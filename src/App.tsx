@@ -115,6 +115,7 @@ function App() {
                   name="callsign"
                   type="text"
                   placeholder="e.g. Vortex_07"
+                  autoComplete="username"
                   helperText="3-20 characters: letters, numbers, _ or -"
                   value={values.callsign}
                   error={touched.callsign ? errors.callsign : undefined}
@@ -127,6 +128,7 @@ function App() {
                   label="EMAIL"
                   name="email"
                   type="email"
+                  autoComplete="email"
                   placeholder="you@example.com"
                   value={values.email}
                   error={touched.email ? errors.email : undefined}
@@ -140,6 +142,7 @@ function App() {
                     label="PASSWORD"
                     name="password"
                     type="password"
+                    autoComplete="new-password"
                     placeholder="••••••••"
                     value={values.password}
                     error={touched.password ? errors.password : undefined}
@@ -157,6 +160,7 @@ function App() {
                   label="CONFIRM PASSWORD"
                   name="confirmPassword"
                   type="password"
+                  autoComplete="new-password"
                   placeholder="••••••••"
                   value={values.confirmPassword}
                   error={
@@ -176,7 +180,15 @@ function App() {
                   onChange={handleChange}
                 />
 
-                <Button type="submit" disabled={isSubmitting}>
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className={
+                    isSubmitting
+                      ? "!bg-transparent border border-nexus-accent !text-nexus-accent animate-pulse"
+                      : ""
+                  }
+                >
                   {isSubmitting ? "TRANSMITTING..." : "INITIALIZE ACCOUNT"}
                 </Button>
               </form>
@@ -186,7 +198,7 @@ function App() {
                 Already an operator?{" "}
                 <a
                   href="#login"
-                  className="text-[#c0ff2d] font-semibold underline hover:brightness-110"
+                  className="text-nexus-accent font-bold underline hover:brightness-110"
                 >
                   Log in
                 </a>
