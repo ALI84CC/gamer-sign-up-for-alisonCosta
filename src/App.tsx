@@ -41,7 +41,7 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-nexus-bg text-slate-200 font-mono flex items-center justify-center p-4 md:p-8">
+    <main className="min-h-screen bg-nexus-bg text-slate-200 font-mono flex items-center justify-center p-4 md:p-8">
       <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         {/* COLUNA ESQUERDA: Status do Operador */}
         <OperatorStatus
@@ -207,7 +207,7 @@ function App() {
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

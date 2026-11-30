@@ -60,7 +60,7 @@ export function FildsInput({
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-nexus-muted hover:text-slate-100 text-xs cursor-pointer"
+            className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] flex items-center justify-center text-nexus-muted hover:text-slate-100 text-xs cursor-pointer"
           >
             {showPassword ? "🙈" : "👁"}
           </button>

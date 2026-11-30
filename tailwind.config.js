@@ -10,7 +10,7 @@ export default {
           card: "#090f1c", // Fundo do bloco do formulário
           border: "#131e33", // Bordas padrão de escaneamento
           accent: "#c0ff2d", // O Verde-Neon/Lima principal do botão ativo
-          muted: "#4b5c75", // Textos secundários / Labels desabilitadas
+          muted: "#94a3b8", // Textos secundários / Labels desabilitadas
 
           // Cores de Feedback de Erros e Força da Senha
           weak: "#ef4444", // Vermelho de falha / Senha Fraca
