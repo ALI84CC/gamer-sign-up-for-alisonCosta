@@ -18,7 +18,9 @@ Os usuários devem ser capazes de:
 
 ### Links
 
-- URL da Solução: [https://github.com](https://github.com/ALI84CC/gamer-sign-up-for-alisonCosta.git)
+- Solution URL: [https://github.com/ALI84CC/gamer-sign-up-for-alisonCosta](https://github.com/ALI84CC/gamer-sign-up-for-alisonCosta)
+- Live Site URL: [https://gamer-sign-up-for-alison-costa.vercel.app/](https://gamer-sign-up-for-alison-costa.vercel.app/)
+
 
 ## Processo
 
